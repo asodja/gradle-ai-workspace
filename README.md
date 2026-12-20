@@ -12,7 +12,7 @@ Connect through a terminal, IntelliJ IDEA, or Orca.
 ### 1. Prepare your machine
 
 **Once per machine.** Install [Docker SBX](https://docs.docker.com/ai/sandboxes/install/)
-(version 0.43.0 or newer) and [GitHub CLI](https://cli.github.com/).
+(version 0.51.0 or newer) and [GitHub CLI](https://cli.github.com/).
 You also need an SSH client and a Claude subscription or Anthropic API key.
 
 On your **host**, authenticate and configure SSH:
@@ -33,18 +33,16 @@ Skip any of these steps you have already completed.
 git clone https://github.com/asodja/gradle-ai-workspace.git ai-workspace
 cd ai-workspace
 
-DOCKER_SANDBOXES_ROOT_SIZE=90g \
-DOCKER_SANDBOXES_DOCKER_SIZE=10g \
-DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE=2g \
-  sbx env create --name gradle-ai-workspace .sbxenv.yaml
+sbx env create --name gradle-ai-workspace .sbxenv.yaml
 ```
 
-This creates `gradle-ai-workspace` with 8 CPUs and 32 GiB of memory and installs
-the development tools automatically. Allow a few minutes for the first creation.
+This creates `gradle-ai-workspace` with 8 CPUs, 32 GiB of memory, and a 90 GiB
+root disk, and installs the development tools automatically. Allow a few
+minutes for the first creation.
 
-The command sets disk capacities for projects and the Gradle cache, Docker
-data, and the small configuration checkout. You can start with these defaults;
-see [Resource configuration](docs/04-manage.md#resource-configuration) to adjust them.
+CPU, memory, and disk capacities come from `.sbxenv.yaml`. You can start with
+these defaults; see [Resource configuration](docs/04-manage.md#resource-configuration)
+to adjust them.
 
 Using a different name? See
 [Use a different sandbox name](docs/04-manage.md#use-a-different-sandbox-name).

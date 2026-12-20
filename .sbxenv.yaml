@@ -6,9 +6,15 @@ agent: claude
 # Gradle daemons plus parallel workers exhausted the previous 16g limit and were
 # OOM-killed. Resource options are fixed at creation; changing them needs a
 # recreate.
+#
+# The 20g root default is too small for a shared Gradle cache, IDE backends, and
+# several project clones. Disk fields need SBX 0.51.0 or newer.
 sandboxOptions:
   cpus: 8
   memory: 32g
+  rootSize: 90g               # Projects, Gradle cache, installed packages.
+  dockerSize: 10g             # /var/lib/docker.
+  clonedWorkspaceSize: 2g     # Private clone of this repository.
 
 # This repository is the small, shareable control workspace. Docker clones it
 # privately into the SBX. Actual development repositories are cloned later

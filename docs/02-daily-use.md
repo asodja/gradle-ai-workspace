@@ -175,7 +175,7 @@ sbx exec -u root gradle-ai-workspace apt-get install -y PACKAGE
 ```
 
 Installed packages survive restarts. Add tools that every new sandbox needs to
-[`kits/gradle-tools/spec.yaml`](../kits/gradle-tools/spec.yaml).
+[`kits/gradle-tools/gradle-tools.yaml`](../kits/gradle-tools/gradle-tools.yaml).
 See [Other agents](#other-agents) for additional agent setup.
 
 ## Other agents

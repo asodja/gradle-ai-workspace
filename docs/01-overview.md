@@ -55,18 +55,20 @@ The arrangement follows from four decisions:
   The host contributes credentials over short-lived secrets and an editor over
   SSH, and receives finished work by fetching from the sandbox as a Git remote.
 
-The first creation installs `build-essential`, `curl`, Python 3, Vim, Java 8,
-Java 17, and Java 25 on top of Docker's Ubuntu-based sandbox image. Gradle
-detects all three JDK installations under `/usr/lib/jvm` for toolchain
-selection. Java 8 comes from Ubuntu's `universe` component, which the base
-image enables by default. Later starts retain installed packages, private
-repositories, Gradle caches, and toolchains.
+The first creation installs `build-essential`, Vim, and Temurin JDKs 8, 17,
+and 25 on top of Docker's Debian 13 based Claude Code image, which already
+ships Git, GitHub CLI, curl, Python 3, and Docker. The JDKs come from
+Adoptium's package repository because Debian 13 carries no OpenJDK 8 or 17.
+Gradle detects all three installations under `/usr/lib/jvm` for toolchain
+selection. Later starts retain installed packages, private repositories,
+Gradle caches, and toolchains.
 
-The kit keeps shared communication, Git, and code comment guidance in
-[`kits/gradle-tools/files/home/.config/agents/AGENTS.md`](../kits/gradle-tools/files/home/.config/agents/AGENTS.md).
-During setup, it copies that file to `~/.claude/CLAUDE.md` and
-`~/.codex/AGENTS.md`. Edit the source file to change the guidance for future
-setups. Existing sandboxes need both installed copies updated as well.
+The kit declares shared communication, Git, and code comment guidance inline
+in [`kits/gradle-tools/gradle-tools.yaml`](../kits/gradle-tools/gradle-tools.yaml)
+as agent context. SBX merges it into the agent's instructions file, for Claude
+`~/.claude/CLAUDE.md`, when the sandbox is created. Edit the descriptor to
+change the guidance for future setups. Existing sandboxes need the installed
+file updated as well.
 
 Every project and agent in this sandbox shares `/home/agent/.gradle`. Gradle's
 dependency cache, wrapper distributions, downloaded toolchains, and local build

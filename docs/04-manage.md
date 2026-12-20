@@ -63,15 +63,12 @@ the existing sandbox.
 
 ## Use a different sandbox name
 
-SBX 0.43.0 supports `--name` on every `sbx env` command. It overrides the
-`name` in `.sbxenv.yaml`, so the same configuration can create a personal or
-temporary test sandbox:
+Every `sbx env` command accepts `--name`. It overrides the `name` in
+`.sbxenv.yaml`, so the same configuration can create a personal or temporary
+test sandbox:
 
 ```bash
-DOCKER_SANDBOXES_ROOT_SIZE=90g \
-DOCKER_SANDBOXES_DOCKER_SIZE=10g \
-DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE=2g \
-  sbx env create --name my-workspace .sbxenv.yaml
+sbx env create --name my-workspace .sbxenv.yaml
 ```
 
 Use the same `--name` and environment-file paths whenever managing that
@@ -99,19 +96,21 @@ testing the setup before following the [recreation procedure](05-recreate.md).
 ## Resource configuration
 
 The shared configuration in [`.sbxenv.yaml`](../.sbxenv.yaml) requests 8 CPUs
-and 32 GiB of memory. The quick-start command uses these disk capacities:
+and 32 GiB of memory under `sandboxOptions`, together with these disk
+capacities:
 
-| Variable | Size | What it stores |
+| Field | Size | What it stores |
 | --- | --- | --- |
-| `DOCKER_SANDBOXES_ROOT_SIZE` | `90g` | Projects, shared Gradle cache, installed packages, and IDE backends |
-| `DOCKER_SANDBOXES_DOCKER_SIZE` | `10g` | `/var/lib/docker`: Docker images, containers, volumes, and Docker build cache |
-| `DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE` | `2g` | The private clone of this small configuration repository |
+| `rootSize` | `90g` | Projects, shared Gradle cache, installed packages, and IDE backends |
+| `dockerSize` | `10g` | `/var/lib/docker`: Docker images, containers, volumes, and Docker build cache |
+| `clonedWorkspaceSize` | `2g` | The private clone of this small configuration repository |
 
 The sandbox root filesystem defaults to 20 GB, which a shared Gradle cache, the
-IDE backend, and a few project clones exhaust quickly. Disk sizes cannot yet be
-declared in `.sbxenv.yaml`
-([sbx#465](https://github.com/docker/sbx-releases/issues/465)), so set the size
-on the creation command instead.
+IDE backend, and a few project clones exhaust quickly. The disk fields need
+SBX 0.51.0 or newer. Older versions ignore them and only honor the
+`DOCKER_SANDBOXES_ROOT_SIZE`, `DOCKER_SANDBOXES_DOCKER_SIZE`, and
+`DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE` environment variables on the creation
+command.
 
 The cloned configuration repository does not contain development projects or
 Gradle caches. Those live under `/home/agent/projects` and `/home/agent/.gradle`

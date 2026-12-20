@@ -1,0 +1,141 @@
+# syntax=docker/sandbox-kit:3
+# Gradle development tools as a mixin for the built-in Claude Code workload.
+# The workload is Docker's Debian 13 based Claude Code image, which already
+# ships Git, GitHub CLI, curl, Python 3, make, and Docker. This kit adds what
+# Gradle projects still need and the shared agent guidance.
+schemaVersion: "3"
+kind: mixin
+displayName: Gradle build tools
+description: >-
+  Installs native build tools, Vim, and Temurin JDKs 8, 17, and 25, ships the
+  shared agent instructions, and adds a Claude Code --yolo convenience flag.
+sourceUrl: https://github.com/asodja/gradle-ai-workspace
+version: "2.0.0"
+
+capabilities:
+  # Debian 13 carries no OpenJDK 8 or 17, so the JDKs come from Adoptium's
+  # Temurin repository. The install phase closes before the agent starts, so
+  # these hosts stay unreachable at runtime.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - deb.debian.org:80
+          - dhi.io:80
+          - packages.adoptium.net:443
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        # Apt packages must be installed on the real base at create time; an
+        # overlay cannot carry their dpkg state. The hook sees only the
+        # variables it declares, so the proxy settings are listed explicitly.
+        - command: |
+            set -eu
+            export DEBIAN_FRONTEND=noninteractive
+            install -d -m 0755 /etc/apt/keyrings
+            curl -fsSL https://packages.adoptium.net/artifactory/api/gpg/key/public \
+              | gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg
+            printf 'deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb trixie main\n' \
+              > /etc/apt/sources.list.d/adoptium.list
+            find /var/lib/apt/lists -mindepth 1 -delete
+            apt-get update
+            apt-get install -y build-essential temurin-8-jdk temurin-17-jdk temurin-25-jdk
+            # The hardened base lists vim as installed but ships no /usr/bin/vim link.
+            apt-get install -y --reinstall vim
+            find /var/lib/apt/lists -mindepth 1 -delete
+          user: "0"
+          env:
+            - HTTP_PROXY
+            - HTTPS_PROXY
+            - NO_PROXY
+            - http_proxy
+            - https_proxy
+            - no_proxy
+            - SSL_CERT_FILE
+          description: Install native build tools, Vim, and Temurin JDKs 8, 17, and 25
+
+        # /etc/sandbox-persistent.sh is sourced by interactive shells and by
+        # every Bash command Claude runs, so the helper reaches both. The base
+        # ships that file, so it is appended rather than replaced.
+        - command: |
+            set -eu
+            install -d -o agent -g agent /home/agent/.config/scripts
+            cat > /home/agent/.config/scripts/claude-yolo.sh <<'EOF'
+            # Translate the familiar --yolo shorthand to Claude Code's bypass mode.
+            claude() {
+              if [ "${1:-}" = "--yolo" ]; then
+                shift
+                command claude --dangerously-skip-permissions "$@"
+              else
+                command claude "$@"
+              fi
+            }
+            EOF
+            chown agent:agent /home/agent/.config/scripts/claude-yolo.sh
+            hook='if [ -r /home/agent/.config/scripts/claude-yolo.sh ]; then . /home/agent/.config/scripts/claude-yolo.sh; fi'
+            [ -e /etc/sandbox-persistent.sh ] || install -o agent -g agent -m 0644 /dev/null /etc/sandbox-persistent.sh
+            if ! grep -Fqx "$hook" /etc/sandbox-persistent.sh; then
+              printf '\n%s\n' "$hook" >> /etc/sandbox-persistent.sh
+            fi
+          user: "0"
+          description: Add the Claude Code --yolo convenience flag to sandbox shells
+
+  # Shared guidance for every agent in the sandbox. SBX merges it into the
+  # workload's instructions file, for Claude /home/agent/.claude/CLAUDE.md.
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config: &agent-context
+      content: |
+        ## Communication style
+
+        Write clearly and simply.
+
+        - Prefer short sentences.
+        - Express one main idea per sentence.
+        - Use common, direct words instead of formal or complicated wording.
+        - Avoid long sentences with many clauses.
+        - Split a sentence when it contains several separate ideas.
+        - Prefer active voice and direct statements.
+        - Avoid unnecessary jargon. When technical terminology is needed, use the simplest accurate term.
+        - Keep paragraphs short.
+        - State the important point first, then explain it.
+        - Do not repeat the same point in different words.
+        - Do not add unnecessary background, caveats, or filler.
+        - Use lists when they make information easier to scan, but avoid excessive nesting.
+        - Assume the reader is technically experienced. Simple language does not mean simplifying the technical content.
+        - Optimize for clarity and quick understanding, not sophistication.
+
+        When explaining code:
+        - First explain what the code does.
+        - Then explain why it does it, if useful.
+        - Keep implementation details separate from the main explanation.
+        - Prefer a simple explanation over an exhaustive one unless more detail is requested.
+
+        ## Git fixup / rebase
+
+        - After performing a fixup or rebase, always verify the result by reading the affected files.
+        - Confirm that the intended changes actually survived.
+        - Do not trust the exit code alone.
+
+        ## Git commit messages
+
+        - Default to a subject line only.
+        - If useful, add a short description of 1–2 lines.
+        - Add a body only when the diff cannot explain itself, such as a behavior change or a non-obvious reason.
+        - Keep the body to at most 2–5 lines.
+        - Never restate what is already obvious from the diff.
+        - Refactor, rename, cleanup, and polish commits should normally have no body.
+        - Do not add attribution lines such as `Co-Authored-By` or "Generated with ..." to commit messages or pull request descriptions.
+
+        ## Code comments
+
+        - Comment only what the code cannot clearly express itself.
+        - Good comments explain non-obvious invariants, the reason for a workaround, or behavior a reader could otherwise misunderstand.
+        - Do not write comments that merely describe what the code does.
+        - If a comment explains what the code does, improve the naming or structure instead and remove the comment.
+        - Do not add Javadoc to internal helpers when the signature and naming already explain their purpose.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context

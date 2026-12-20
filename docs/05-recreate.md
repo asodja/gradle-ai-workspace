@@ -50,16 +50,13 @@ du -sh "$BACKUP_DIR/projects"
 find "$BACKUP_DIR/projects" -mindepth 1 -maxdepth 1 -type d
 ```
 
-Then stop and remove the old environment, and recreate it with the desired
-configuration and disk sizes:
+Then stop and remove the old environment. Update the resource settings in
+`.sbxenv.yaml` if needed, and recreate the environment:
 
 ```bash
 sbx stop gradle-ai-workspace
 sbx env rm --name gradle-ai-workspace .sbxenv.yaml
-DOCKER_SANDBOXES_ROOT_SIZE=90g \
-DOCKER_SANDBOXES_DOCKER_SIZE=10g \
-DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE=2g \
-  sbx env create --name gradle-ai-workspace .sbxenv.yaml
+sbx env create --name gradle-ai-workspace .sbxenv.yaml
 ```
 
 After the replacement is running, restore the projects:
@@ -90,6 +87,10 @@ creation problem, and run only the create and restore commands again.
 Use a local template when the complete writable root filesystem must survive,
 including `/home/agent/.gradle`, installed packages, downloaded toolchains,
 and other files under `/home/agent`.
+
+A template saved from a sandbox created before SBX 0.51.0 carries the previous
+Ubuntu-based image. The current setup kit targets the Debian 13 based Claude
+Code image, so recreate such sandboxes from a host project backup instead.
 
 > [!WARNING]
 > This procedure has downtime, and the recreated sandbox cannot be tested
@@ -178,7 +179,7 @@ environment, remove it:
 sbx env rm --name gradle-ai-workspace .sbxenv.yaml
 ```
 
-Update the permanent CPU, memory, kit, workspace, or other settings in
+Update the permanent CPU, memory, disk, kit, workspace, or other settings in
 `.sbxenv.yaml`, but keep the existing name. For example:
 
 ```yaml
@@ -187,30 +188,28 @@ name: gradle-ai-workspace
 sandboxOptions:
   cpus: 8
   memory: 32g
+  rootSize: 90g
+  dockerSize: 10g
+  clonedWorkspaceSize: 2g
 ```
 
-In SBX 0.43.0, the default memory allocation is 50% of host memory, clamped to
-512 MiB–32 GiB. An explicit memory limit can be up to 75% of host memory (with
-a 512 MiB floor). This environment explicitly requests `32g`; check
-`sbx create --help` and your host's capacity before changing it. Disk capacities
-are independent and must be supplied when the replacement is created:
+Since SBX 0.51.0, an explicit memory limit can be as high as the host's total
+memory; SBX warns above 75%. This environment explicitly requests `32g`; check
+`sbx create --help` and your host's capacity before changing it. Then create the
+replacement:
 
 ```bash
-# Root filesystem, private Docker data, and private control-repository clone.
-DOCKER_SANDBOXES_ROOT_SIZE=90g \
-DOCKER_SANDBOXES_DOCKER_SIZE=10g \
-DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE=2g \
-  sbx env create --name gradle-ai-workspace .sbxenv.yaml restore.sbxenv.yaml
+sbx env create --name gradle-ai-workspace .sbxenv.yaml restore.sbxenv.yaml
 ```
 
-The disk variables control different data:
+The disk fields control different data:
 
-- `DOCKER_SANDBOXES_ROOT_SIZE` contains `/home/agent/.gradle`,
-  `/home/agent/projects`, installed packages, and most sandbox state;
-- `DOCKER_SANDBOXES_DOCKER_SIZE` contains the private Docker daemon's images,
-  containers, volumes, and Docker build cache under `/var/lib/docker`;
-- `DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE` contains the private clone of this
-  control repository because `workspace.clone` is enabled.
+- `rootSize` contains `/home/agent/.gradle`, `/home/agent/projects`, installed
+  packages, and most sandbox state;
+- `dockerSize` contains the private Docker daemon's images, containers,
+  volumes, and Docker build cache under `/var/lib/docker`;
+- `clonedWorkspaceSize` contains the private clone of this control repository
+  because `workspace.clone` is enabled.
 
 The template preserves the root filesystem. Do not rely on it to preserve the
 separate Docker data or cloned-workspace disks; rebuild Docker images and make

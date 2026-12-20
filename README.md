@@ -11,8 +11,8 @@ Connect through a terminal, IntelliJ IDEA, or Orca.
 
 ### 1. Prepare your machine
 
-**Once per machine.** Install [Docker SBX](https://docs.docker.com/ai/sandboxes/install/)
-(version 0.51.0 or newer) and [GitHub CLI](https://cli.github.com/).
+**Once per machine.** Install [Docker SBX](https://docs.docker.com/sandboxes-cli/install/)
+(version 0.55.2 or newer) and [GitHub CLI](https://cli.github.com/).
 You also need an SSH client and a Claude subscription or Anthropic API key.
 
 On your **host**, authenticate and configure SSH:

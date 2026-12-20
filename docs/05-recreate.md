@@ -145,8 +145,8 @@ sbx ls
 Restarting the daemon interrupts activity in every local sandbox. If the target
 still appears as running, retry `sbx stop gradle-ai-workspace` and check again.
 Do not continue until the target is stopped and has no active sessions. The
-`--force` option on `sbx env rm` only bypasses its confirmation prompt; it is
-not a workaround for a stuck runtime.
+`--force` option on `sbx env rm` removes a running sandbox and skips the
+confirmation prompt; it is not a workaround for a stuck runtime.
 
 Save the stopped sandbox under a unique local tag and confirm that the tag
 exists:
@@ -193,8 +193,8 @@ sandboxOptions:
   clonedWorkspaceSize: 2g
 ```
 
-Since SBX 0.51.0, an explicit memory limit can be as high as the host's total
-memory; SBX warns above 75%. This environment explicitly requests `32g`; check
+An explicit memory limit can be as high as the host's total memory; SBX warns
+above 75%. This environment explicitly requests `32g`; check
 `sbx create --help` and your host's capacity before changing it. Then create the
 replacement:
 

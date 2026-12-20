@@ -34,7 +34,11 @@ claude --yolo
 > Arguments placed after `--yolo` are passed through, so commands such as
 > `claude --yolo --model opus` also work. This mode disables Claude Code's
 > permission prompts; the surrounding SBX filesystem and network boundaries
-> still apply. Use plain `claude` to keep permission prompts.
+> still apply.
+>
+> Docker's Claude Code image also makes this mode the default in
+> `~/.claude/settings.json`, so plain `claude` skips the prompts as well. Run
+> `claude --permission-mode manual` to keep them.
 
 You can also connect without SSH. On the host:
 
@@ -87,7 +91,7 @@ with `localhost`, provide a normal SSH key, or use the host macOS username.
 The Docker-managed `ProxyCommand` selects the sandbox and supplies its default
 user without an SSH server listening on port 22.
 
-See Docker's [editor and app integration guide](https://docs.docker.com/ai/sandboxes/integrations/)
+See Docker's [editor and app integration guide](https://docs.docker.com/sandboxes-cli/integrations/)
 for how the `.sbx` SSH transport works. Docker documents VS Code, Cursor, and
 several other clients there; JetBrains IDEs are not listed but connect over the
 same transport.

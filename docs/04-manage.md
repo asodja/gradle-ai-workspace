@@ -47,9 +47,11 @@ sbx stop gradle-ai-workspace
 
 An SSH connection or `sbx env run --name gradle-ai-workspace .sbxenv.yaml`
 starts it again. Before removing the sandbox, commit and fetch or push every
-change that must be retained:
+change that must be retained. SBX refuses to remove a running sandbox, so stop
+it first:
 
 ```bash
+sbx stop gradle-ai-workspace
 sbx env rm --name gradle-ai-workspace .sbxenv.yaml
 ```
 
@@ -86,6 +88,7 @@ Use `my-workspace.sbx` in IntelliJ or Orca as well. Project paths inside the
 sandbox stay the same. To remove this environment after preserving any work:
 
 ```bash
+sbx stop my-workspace
 sbx env rm --name my-workspace .sbxenv.yaml
 ```
 
@@ -106,18 +109,14 @@ capacities:
 | `clonedWorkspaceSize` | `2g` | The private clone of this small configuration repository |
 
 The sandbox root filesystem defaults to 20 GB, which a shared Gradle cache, the
-IDE backend, and a few project clones exhaust quickly. The disk fields need
-SBX 0.51.0 or newer. Older versions ignore them and only honor the
-`DOCKER_SANDBOXES_ROOT_SIZE`, `DOCKER_SANDBOXES_DOCKER_SIZE`, and
-`DOCKER_SANDBOXES_CLONED_WORKSPACE_SIZE` environment variables on the creation
-command.
+IDE backend, and a few project clones exhaust quickly.
 
 The cloned configuration repository does not contain development projects or
 Gradle caches. Those live under `/home/agent/projects` and `/home/agent/.gradle`
 on the root filesystem.
 
 All disk capacities are fixed at creation. See Docker's
-[troubleshooting guide](https://docs.docker.com/ai/sandboxes/troubleshooting/#sandbox-runs-out-of-disk-space)
+[troubleshooting guide](https://docs.docker.com/sandboxes-cli/troubleshooting/#sandbox-runs-out-of-disk-space)
 and the [recreation procedure](05-recreate.md) to change them.
 
 To inspect current usage, run on the host:

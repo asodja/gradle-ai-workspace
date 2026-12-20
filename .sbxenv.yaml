@@ -8,7 +8,7 @@ agent: claude
 # recreate.
 #
 # The 20g root default is too small for a shared Gradle cache, IDE backends, and
-# several project clones. Disk fields need SBX 0.51.0 or newer.
+# several project clones.
 sandboxOptions:
   cpus: 8
   memory: 32g

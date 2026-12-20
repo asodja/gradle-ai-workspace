@@ -69,8 +69,9 @@ cd ~/projects/gradle
 claude --yolo
 ```
 
-The `--yolo` alias and the shared agent instructions come from the same kit
-files as the SBX setup.
+The `--yolo` alias and the shared agent instructions under `files/` are copies
+of the inline content in `kits/gradle-tools/gradle-tools.yaml`. Keep them in
+sync.
 
 ### IntelliJ IDEA and Orca
 

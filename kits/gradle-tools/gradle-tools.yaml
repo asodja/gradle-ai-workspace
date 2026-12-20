@@ -83,6 +83,8 @@ capabilities:
 
   # Shared guidance for every agent in the sandbox. SBX merges it into the
   # workload's instructions file, for Claude /home/agent/.claude/CLAUDE.md.
+  # openshell/files/agents/AGENTS.md is a copy for the OpenShell variant;
+  # keep both in sync.
   #
   # Both versions are declared, as Docker's own kits do, and SBX selects one.
   # Since SBX 0.55.0 a mixin's @2 guidance is only linked from the instructions

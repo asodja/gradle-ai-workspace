@@ -2,10 +2,12 @@
 # Build from the repository root so the shared kit files are in the context:
 #   docker build -f openshell/Dockerfile -t gradle-ai-workspace:latest .
 #
-# Mirrors kits/gradle-tools/spec.yaml: Java 8/17/25, native build tools,
-# Python 3, Vim, Git, GitHub CLI, Claude Code, and the shared agent
-# instructions. OpenShell replaces CMD with its supervisor, so the image
-# defines no entrypoint.
+# Mirrors kits/gradle-tools/gradle-tools.yaml: Java 8/17/25, native build
+# tools, Python 3, Vim, Git, GitHub CLI, Claude Code, and the shared agent
+# instructions. The agent instructions and the --yolo helper under files/ are
+# copies of the inline content in that descriptor; keep them in sync.
+# OpenShell replaces CMD with its supervisor, so the image defines no
+# entrypoint.
 
 FROM ubuntu:26.04
 
@@ -45,7 +47,8 @@ RUN set -eu; \
 RUN userdel -r ubuntu \
     && useradd --uid 1000 --user-group --create-home --shell /bin/bash agent
 
-COPY --chown=agent:agent kits/gradle-tools/files/home/.config /home/agent/.config
+COPY --chown=agent:agent openshell/files/agents/AGENTS.md /home/agent/.config/agents/AGENTS.md
+COPY --chown=agent:agent openshell/files/scripts/claude-yolo.sh /home/agent/.config/scripts/claude-yolo.sh
 COPY openshell/files/java-trust.sh /usr/local/share/openshell/java-trust.sh
 
 # Login shells read /etc/profile.d, interactive shells read /etc/bash.bashrc,
